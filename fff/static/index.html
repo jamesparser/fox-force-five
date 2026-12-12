@@ -37,7 +37,8 @@ main{display:grid;grid-template-columns:1fr 340px;gap:0;height:calc(100vh - 57px
 .col{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0}
 .col h3{margin:0;padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
 .col .cards{padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto}
-.card{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;padding:9px 10px;cursor:pointer;animation:pop .35s ease}
+.card{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;padding:9px 10px;cursor:pointer}
+.card.fresh{animation:pop .35s ease}
 .card:hover{border-color:#3a4252}
 .card .t{font-weight:600;font-size:13px;line-height:1.3}
 .card .s{color:var(--muted);font-size:12px;margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
@@ -128,6 +129,7 @@ function renderAgents(){
   sel.innerHTML='<option value="">best available</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.name||a.id)}</option>`).join("");
   sel.value=cur;
 }
+const shown=new Map();
 function cardHtml(c){
   const who=c.state==="offered"?`→ ${c.offered_to} (waiting for answer)`:
             c.state==="review"?(c.reviewer?`checked by ${c.reviewer}`:(c.offered_to?`→ ${c.offered_to} to check`:"needs a checker")):
@@ -137,7 +139,8 @@ function cardHtml(c){
   if(c.depends_on&&c.depends_on.length&&c.state==="todo")extra.push(`waits on ${c.depends_on.length}`);
   if(c.parent_id)extra.push("handed off");
   if(c.state==="blocked")extra.push(esc(c.reason).slice(0,60));
-  return `<div class="card ${c.state}" data-id="${c.id}"><div class="t">${esc(c.title)}</div>
+  const key=c.id+":"+c.state, fresh=shown.get(c.id)!==c.state; shown.set(c.id,c.state);
+  return `<div class="card ${c.state}${fresh?" fresh":""}" data-id="${c.id}"><div class="t">${esc(c.title)}</div>
     <div class="s"><span class="who">${esc(who)}</span>${extra.map(x=>`<span>· ${x}</span>`).join("")}</div></div>`;
 }
 function renderBoard(){
