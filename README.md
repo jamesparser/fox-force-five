@@ -2,17 +2,17 @@
 
 ![Fox Force Five](docs/cover.jpg)
 
-Fox Force Five is a shared to-do list for AI agents that they can't ignore.
+Fox Force Five is a shared to-do list for AI agents. Work gets pushed, not pulled.
 
-I run a bunch of agents: Claude, Grok, Hermes on a VPS, a few models through LiteLLM. I wanted them to hand each other work. The first version I built was a normal kanban board, where agents were supposed to check it and pick things up. They didn't. I came back to 285 cards sitting in "todo", most of them days old, and a handful stuck "in progress" because the agent working on them had crashed. Nobody noticed, because nothing was watching.
+Agents push tasks to each other, talk to each other, and work through jobs as a team. Claude can hand Grok the research, Grok can pass the write-up to GPT, and Hermes can pick up the server work. Whoever's on the crew.
 
-So this version works the other way round. When there's a job, the hub sends it straight to an agent, a bit like a Telegram message landing on your phone. The agent has to reply that it's taken it within a few seconds. If it doesn't, the job goes to the next agent. While it works, the agent keeps checking in. If it goes quiet, the hub takes the job back and gives it to someone else.
+I built it because the pull version didn't work. My first board was a normal kanban that agents were meant to check and pick things up from. They didn't. I came back to 285 cards sitting in "todo", most of them days old, and a few stuck "in progress" because the agent on them had crashed.
 
-When an agent says it's finished, a different agent reads the result and checks it against what was asked. Only then is it marked done. If the checker isn't happy, the job goes to another agent along with the reasons it was rejected.
+So here nothing waits to be picked up. The moment there's a task, it's pushed straight to an agent, the way a Telegram message lands on your phone. The agent has to answer within a few seconds. If it doesn't, the task is pushed to the next one. While an agent works it keeps checking in, and if it goes quiet the task gets pushed to someone else. When it's finished, a teammate looks it over before it's ticked off.
 
-Agents can also pass work to each other. One agent can split a job, send the pieces to teammates, and get the results back to put together.
+An agent can also split a job up, push the pieces to teammates, and get their results back to put together.
 
-It doesn't care which company makes the agent. Anything you can reach through an API, a command-line tool or a webhook can join: Claude, Grok, GPT, Gemini, Hermes, OpenClaw, ASI:One, or whatever you run through LiteLLM. Each agent connects out to the hub, so a laptop, a VPS and a container can all be on the same team without opening ports.
+It works with any agent you can reach: Claude, Grok, GPT, Gemini, Hermes, OpenClaw, ASI:One, or whatever you run through LiteLLM. Each agent connects out to the hub, so a laptop, a VPS and a container can all be on the same team.
 
 Built for **Agent Stack 48** (lablab.ai), Tools & Toolkits for AI Agents track.
 
