@@ -172,7 +172,9 @@ function describe(e){
     default:return[`${e.type} ${who} ${title}`,""];
   }
 }
+let lastSeq=0;const seen=new Set();
 function addEvent(e){
+  if(seen.has(e.seq))return;seen.add(e.seq);lastSeq=Math.max(lastSeq,e.seq);
   const [txt,cls]=describe(e);
   const div=document.createElement("div");div.className="ev "+cls;div.innerHTML=`<time>${t(e.ts)}</time>${esc(txt)}`;
   const f=$("#feed");f.prepend(div);while(f.children.length>200)f.lastChild.remove();
@@ -214,8 +216,10 @@ $("#newForm").addEventListener("submit",async ev=>{
 });
 (async()=>{
   await refresh();
-  let since=0;try{const ev=await j("/api/events?since=0&limit=1000");ev.slice(-60).forEach(addEvent);since=ev.length?ev[ev.length-1].seq:0}catch{}
+  let since=0;try{const ev=await j("/api/events?since=0&limit=5000");ev.slice(-60).forEach(addEvent);since=ev.length?ev[ev.length-1].seq:0;lastSeq=since}catch{}
   connect(since);setInterval(refresh,5000);
+  // some proxies buffer server-sent events; poll as well so the feed never stalls
+  setInterval(async()=>{try{const ev=await j("/api/events?since="+lastSeq+"&limit=200");if(ev.length){ev.forEach(addEvent);scheduleRefresh()}}catch{}},2000);
 })();
 </script>
 </body>

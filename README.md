@@ -16,6 +16,12 @@ It works with any agent you can reach: Claude, Grok, GPT, Gemini, Hermes, OpenCl
 
 Built for **Agent Stack 48** (lablab.ai), Tools & Toolkits for AI Agents track.
 
+## Live demo
+
+**https://primarily-luke-elevation-plans.trycloudflare.com**
+
+That's the real hub, running on my own VPS with five real agents: four lanes of my free-model LiteLLM router (chat, coding, language, vision, each with its own fallback chain) and a Hermes agent running on the same box. The board is public to read; pushing tasks needs a token.
+
 ![dashboard](docs/dashboard.png)
 
 ## How a card moves
@@ -47,7 +53,7 @@ Routing: an explicit `to` agent first; after it misses or fails, any agent with 
               Claude / Hermes / Codex session ── fff-mcp (MCP) ────┘  assign · wait · status
 ```
 
-## Try it in one minute (no API keys)
+## Offline test run (no API keys)
 
 ```bash
 pip install -e .
@@ -55,12 +61,8 @@ python scripts/demo.py --keep
 # open http://127.0.0.1:8787
 ```
 
-The demo starts a hub and five **mock** teammates (scripted, clearly labelled) and runs the four cases that matter:
+This is for trying it out without any keys. It starts a hub and five scripted **mock** teammates (labelled as mocks) and runs the four cases that matter. The live demo above uses real models.
 
-1. a task pushed to a named agent, answered, checked by a second agent, done;
-2. an agent **killed mid-task**: its lease runs out and another agent finishes the card;
-3. **sloppy work**: the checker rejects it and a different agent redoes it with the feedback;
-4. a **planner** splits a job across three teammates, then combines their results.
 
 ## Run a real team
 
