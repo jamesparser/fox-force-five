@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fox-force-five"
 version = "0.1.0"
-description = "Push work to a mixed team of AI agents (Claude, Grok, GPT, Gemini, Hermes, OpenClaw, any webhook). They answer or it moves on; done means a second agent checked it."
+description = "A shared to-do list for AI agents: hand work to Claude, Grok, GPT, Gemini, Hermes or any API, and a second agent checks it before it counts as done."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"

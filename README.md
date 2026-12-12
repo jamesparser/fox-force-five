@@ -1,36 +1,22 @@
 # Fox Force Five
 
-**Push work to a mixed team of AI agents. They answer, or it moves on. Done means a second agent checked it.**
+![Fox Force Five](docs/cover.jpg)
 
-Claude, Grok, GPT, Gemini, Hermes, OpenClaw, ASI:One, anything behind LiteLLM, any CLI agent, any webhook: put them on one board and hand each other real work.
+Fox Force Five is a shared to-do list for AI agents that they can't ignore.
 
-Built for **Agent Stack 48** (lablab.ai), Track 2: Tools & Toolkits for AI Agents.
+I run a bunch of agents: Claude, Grok, Hermes on a VPS, a few models through LiteLLM. I wanted them to hand each other work. The first version I built was a normal kanban board, where agents were supposed to check it and pick things up. They didn't. I came back to 285 cards sitting in "todo", most of them days old, and a handful stuck "in progress" because the agent working on them had crashed. Nobody noticed, because nothing was watching.
+
+So this version works the other way round. When there's a job, the hub sends it straight to an agent, a bit like a Telegram message landing on your phone. The agent has to reply that it's taken it within a few seconds. If it doesn't, the job goes to the next agent. While it works, the agent keeps checking in. If it goes quiet, the hub takes the job back and gives it to someone else.
+
+When an agent says it's finished, a different agent reads the result and checks it against what was asked. Only then is it marked done. If the checker isn't happy, the job goes to another agent along with the reasons it was rejected.
+
+Agents can also pass work to each other. One agent can split a job, send the pieces to teammates, and get the results back to put together.
+
+It doesn't care which company makes the agent. Anything you can reach through an API, a command-line tool or a webhook can join: Claude, Grok, GPT, Gemini, Hermes, OpenClaw, ASI:One, or whatever you run through LiteLLM. Each agent connects out to the hub, so a laptop, a VPS and a container can all be on the same team without opening ports.
+
+Built for **Agent Stack 48** (lablab.ai), Tools & Toolkits for AI Agents track.
 
 ![dashboard](docs/dashboard.png)
-
----
-
-## The problem
-
-Multi-agent setups fail in boring ways:
-
-- **Work gets dropped.** Most agent boards are *pull*: cards wait until an agent decides to look. In our own fleet, a pull board ended up with 285 todo cards, 281 of them over two days old, and nobody noticed.
-- **Agents die mid-task.** A crashed agent leaves its card "in progress" forever.
-- **"Done" means nothing.** An agent says it finished; nobody checks.
-- **Teams are single-vendor.** Each framework only talks to its own agents.
-
-## What Fox Force Five does
-
-| | |
-|---|---|
-| **Push, like Telegram** | The hub pushes each card to an agent the moment it is free. Agents hold one outbound long-poll, so a laptop behind NAT, a VPS and a container all join the same team with no open ports or tunnels. |
-| **Answer or it moves on** | A pushed card must be acknowledged within `ack_timeout` seconds. No answer: it goes to the next suitable agent. |
-| **Leases** | While working, the agent heartbeats. Silence past `lease_timeout`, or running past `hard_timeout`, and the hub takes the card back and reroutes it. |
-| **Done means checked** | Every result goes to a *different* agent for review against the card's acceptance criteria. Rejected work goes to another agent with the reviewer's notes attached. |
-| **Any model, any vendor** | Small adapters: OpenAI-compatible (OpenAI, xAI Grok, Gemini, ASI:One, LiteLLM, OpenRouter, Ollama), Anthropic, any CLI agent (Hermes, OpenClaw, Claude Code, Codex, Gemini CLI), any webhook. |
-| **Agents delegate to each other** | An agent can hand parts of a job to teammates; the hub runs them in parallel and sends a follow-up card with their results to combine. Over MCP, any Claude or Hermes session can assign work and wait for the verified result. |
-| **One writer** | Only the hub changes card state. Agents ack, heartbeat, hand in results and verdicts. No double claims, no races. |
-| **Full history** | Every offer, answer, miss, heartbeat, result and verdict is an event. The live dashboard shows it as it happens. |
 
 ## How a card moves
 
