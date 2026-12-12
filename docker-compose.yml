@@ -1,0 +1,22 @@
+# Hub only by default:  docker compose up -d
+# Hub + five mock teammates to try it without keys:  docker compose --profile demo up
+services:
+  hub:
+    build: .
+    ports: ["8787:8787"]
+    env_file: [.env]
+    volumes:
+      - ./fff.toml:/config/fff.toml:ro
+      - fff-data:/data
+    restart: unless-stopped
+
+  demo:
+    profiles: ["demo"]
+    build: .
+    command: ["python", "scripts/demo.py", "--keep", "--port", "8788"]
+    working_dir: /app
+    volumes: ["./scripts:/app/scripts:ro"]
+    ports: ["8788:8788"]
+
+volumes:
+  fff-data:

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fox Force Five</title>
+<style>
+:root{
+  --bg:#0f1115;--panel:#161a21;--panel2:#1c212a;--line:#272d38;--text:#e7eaf0;--muted:#8b93a3;
+  --accent:#ff7a2f;--ok:#3ccf8e;--warn:#f5b84b;--bad:#ff5a6a;--info:#5aa9ff;--review:#b48cff;
+  --radius:10px;font-synthesis:none
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.logo svg{width:28px;height:28px}
+.tag{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.live{color:var(--ok);border-color:#24533f}
+button,input,textarea,select{font:inherit;color:var(--text)}
+button{background:var(--accent);border:0;color:#1a0d04;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+main{display:grid;grid-template-columns:1fr 340px;gap:0;height:calc(100vh - 57px)}
+.left{display:flex;flex-direction:column;min-width:0}
+.agents{display:flex;gap:10px;padding:14px 22px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.agent{min-width:168px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;transition:border-color .3s}
+.agent.busy{border-color:#5a3a1f}
+.agent .top{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:#4a5160;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(60,207,142,.15)}
+.agent .meta{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent .stats{display:flex;gap:10px;font-size:12px;margin-top:6px;color:var(--muted)}
+.agent .stats b{color:var(--text);font-weight:600}
+.board{flex:1;display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:12px;padding:16px 22px;overflow:auto}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0}
+.col h3{margin:0;padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.col .cards{padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.card{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;padding:9px 10px;cursor:pointer;animation:pop .35s ease}
+.card:hover{border-color:#3a4252}
+.card .t{font-weight:600;font-size:13px;line-height:1.3}
+.card .s{color:var(--muted);font-size:12px;margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+.who{color:var(--text)}
+.card.todo{border-left-color:#4a5160}.card.offered{border-left-color:var(--warn)}.card.doing{border-left-color:var(--info)}
+.card.review{border-left-color:var(--review)}.card.done{border-left-color:var(--ok)}.card.blocked,.card.cancelled{border-left-color:var(--bad)}
+@keyframes pop{from{transform:translateY(4px);opacity:.3}to{transform:none;opacity:1}}
+aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0;padding:14px 16px;border-bottom:1px solid var(--line)}
+.feed{overflow:auto;padding:6px 0;flex:1}
+.ev{padding:7px 16px;font-size:13px;border-bottom:1px solid #1d222b;animation:pop .35s ease}
+.ev time{color:var(--muted);font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.ev.bad{color:#ffb3ba}.ev.good{color:#a8efcf}.ev.warn{color:#ffe0a3}.ev.rev{color:#d9c6ff}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0;width:min(640px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:18px 20px}
+.dlg h3{margin:0 0 12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:240px;overflow:auto;font-size:12px}
+.hist{font-size:12px;color:var(--muted);max-height:200px;overflow:auto}
+.err{color:var(--bad);font-size:12px;margin-top:8px}
+@media (max-width:1100px){main{grid-template-columns:1fr}aside{display:none}.board{grid-template-columns:repeat(3,minmax(150px,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#ff7a2f" stroke-width="2.2" stroke-linecap="round">
+      <circle cx="16" cy="6" r="3"/><circle cx="26" cy="13" r="3"/><circle cx="22" cy="25" r="3"/><circle cx="10" cy="25" r="3"/><circle cx="6" cy="13" r="3"/>
+      <path d="M16 9v6M23.5 14.5 18 16M20.5 22.6 17.5 18M11.5 22.6 14.5 18M8.5 14.5 14 16"/></g></svg>
+    Fox Force Five
+  </div>
+  <span class="tag">push work to any agent. they answer, or it moves on. done means checked.</span>
+  <div class="spacer"></div>
+  <span id="live" class="pill">connecting</span>
+  <button id="newBtn">New task</button>
+</header>
+<main>
+  <section class="left">
+    <div class="agents" id="agents"></div>
+    <div class="board" id="board"></div>
+  </section>
+  <aside>
+    <h2>Live activity</h2>
+    <div class="feed" id="feed"></div>
+  </aside>
+</main>
+
+<dialog id="newDlg"><form class="dlg" id="newForm" method="dialog">
+  <h3>Push a task to the team</h3>
+  <label>Title</label><input name="title" required placeholder="Write the launch post">
+  <label>Details</label><textarea name="detail" placeholder="Everything the agent needs"></textarea>
+  <label>Done looks like (a different agent checks this)</label><textarea name="acceptance" placeholder="Under 280 characters, mentions the repo link"></textarea>
+  <div class="row">
+    <div><label>Send to</label><select name="to"><option value="">best available</option></select></div>
+    <div><label>or skill</label><input name="skill" placeholder="research"></div>
+  </div>
+  <label>Admin token (kept in this tab only)</label><input name="token" type="password" autocomplete="off">
+  <div class="err" id="newErr"></div>
+  <div class="actions"><button type="button" class="ghost" id="cancelNew">Cancel</button><button type="submit">Push it</button></div>
+</form></dialog>
+
+<dialog id="cardDlg"><div class="dlg">
+  <h3 id="cdTitle"></h3>
+  <div id="cdMeta" class="tag"></div>
+  <div id="cdBody"></div>
+  <div class="actions"><button class="ghost" id="closeCard">Close</button></div>
+</div></dialog>
+
+<script>
+const COLS=[["todo","Waiting"],["offered","Pushed"],["doing","Working"],["review","Checking"],["done","Done"],["blocked","Blocked"]];
+const $=s=>document.querySelector(s);
+let agents=[],cards={},token="";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=ts=>new Date(ts*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+
+async function j(url,opt={}){const r=await fetch(url,opt);if(!r.ok){let d;try{d=(await r.json()).detail}catch{d=r.statusText}throw new Error(d)}return r.json()}
+
+function renderAgents(){
+  $("#agents").innerHTML=agents.map(a=>{
+    const s=a.stats||{};
+    return `<div class="agent ${a.load?'busy':''}"><div class="top"><span class="dot ${a.online?'on':''}"></span>${esc(a.name||a.id)}</div>
+      <div class="meta">${esc((a.skills||[]).join(", ")||"general")}${a.model?" · "+esc(a.model):""}</div>
+      <div class="stats"><span>done <b>${s.done||0}</b></span><span>checked <b>${s.reviews||0}</b></span><span>missed <b>${(s.missed||0)}</b></span></div></div>`}).join("");
+  const sel=$("#newForm select[name=to]");const cur=sel.value;
+  sel.innerHTML='<option value="">best available</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.name||a.id)}</option>`).join("");
+  sel.value=cur;
+}
+function cardHtml(c){
+  const who=c.state==="offered"?`→ ${c.offered_to} (waiting for answer)`:
+            c.state==="review"?(c.reviewer?`checked by ${c.reviewer}`:(c.offered_to?`→ ${c.offered_to} to check`:"needs a checker")):
+            c.assignee?c.assignee:(c.to_agent||c.skill||"anyone");
+  const extra=[];
+  if(c.attempt)extra.push(`attempt ${c.attempt+1}`);
+  if(c.depends_on&&c.depends_on.length&&c.state==="todo")extra.push(`waits on ${c.depends_on.length}`);
+  if(c.parent_id)extra.push("handed off");
+  if(c.state==="blocked")extra.push(esc(c.reason).slice(0,60));
+  return `<div class="card ${c.state}" data-id="${c.id}"><div class="t">${esc(c.title)}</div>
+    <div class="s"><span class="who">${esc(who)}</span>${extra.map(x=>`<span>· ${x}</span>`).join("")}</div></div>`;
+}
+function renderBoard(){
+  const by={};for(const c of Object.values(cards)){const k=c.state==="cancelled"?"blocked":c.state;(by[k]=by[k]||[]).push(c)}
+  $("#board").innerHTML=COLS.map(([k,label])=>{
+    const list=(by[k]||[]).sort((a,b)=>b.updated-a.updated).slice(0,60);
+    return `<div class="col"><h3>${label}<span>${(by[k]||[]).length}</span></h3><div class="cards">${list.map(cardHtml).join("")}</div></div>`}).join("");
+}
+const nameOf=id=>{const a=agents.find(x=>x.id===id);return a?(a.name||a.id):id};
+function describe(e){
+  const d=e.data||{},c=cards[e.card_id],title=c?`“${c.title.slice(0,48)}”`:e.card_id, who=nameOf(e.actor);
+  switch(e.type){
+    case"created":return[`${who} created ${title} for ${d.to}`,""];
+    case"offered":return[d.kind==="review"?`pushed ${title} to ${who} to check`:`pushed ${title} to ${who}, answer within ${d.ack_within}s`,""];
+    case"ack":return[d.kind==="review"?`${who} is checking ${title}`:`${who} answered and took ${title}`,""];
+    case"progress":return[`${who}: ${d.note}`,""];
+    case"result":return[`${who} handed in ${title}`,""];
+    case"review_requested":return[`${title} needs a second agent to check it`,"rev"];
+    case"verified":return[`${who} checked ${title}: pass`,"good"];
+    case"rejected":return[`${who} rejected ${title}: ${d.notes}`,"bad"];
+    case"done":return[`${title} done${d.verified?" and verified":""} (${nameOf(e.actor)})`,"good"];
+    case"no_answer":return[`${who} did not answer ${title}; moving it on`,"warn"];
+    case"lease_expired":return[`${who} went silent on ${title}; taking it back`,"bad"];
+    case"hard_timeout":return[`${who} ran too long on ${title}; taking it back`,"bad"];
+    case"failed":return[`${who} failed ${title}: ${d.reason}`,"bad"];
+    case"blocked":return[`${title} blocked: ${d.reason}`,"bad"];
+    case"cancelled":return[`${title} cancelled`,"warn"];
+    case"agent_online":return[`${who} is online`,"good"];
+    case"agent_paused":return[`${who} paused`,"warn"];
+    case"agent_resumed":return[`${who} resumed`,"good"];
+    case"review_skipped":return[`${title}: no checker available`,"warn"];
+    default:return[`${e.type} ${who} ${title}`,""];
+  }
+}
+function addEvent(e){
+  const [txt,cls]=describe(e);
+  const div=document.createElement("div");div.className="ev "+cls;div.innerHTML=`<time>${t(e.ts)}</time>${esc(txt)}`;
+  const f=$("#feed");f.prepend(div);while(f.children.length>200)f.lastChild.remove();
+}
+let refreshTimer=null;
+function scheduleRefresh(){if(refreshTimer)return;refreshTimer=setTimeout(async()=>{refreshTimer=null;await refresh()},250)}
+async function refresh(){
+  try{
+    const [a,list]=await Promise.all([j("/api/agents"),j("/api/cards?limit=300")]);
+    agents=a;cards={};for(const c of list)cards[c.id]=c;renderAgents();renderBoard();
+  }catch(e){console.warn(e)}
+}
+function connect(since){
+  const es=new EventSource("/api/stream?since="+since);
+  es.onopen=()=>{$("#live").textContent="live";$("#live").classList.add("live")};
+  es.onmessage=m=>{const e=JSON.parse(m.data);addEvent(e);scheduleRefresh()};
+  es.onerror=()=>{$("#live").textContent="reconnecting";$("#live").classList.remove("live")};
+}
+async function openCard(id){
+  const c=await j("/api/cards/"+id);
+  $("#cdTitle").textContent=c.title;
+  $("#cdMeta").textContent=`${c.state} · ${c.assignee||c.to_agent||c.skill||"anyone"} · attempt ${c.attempt+1} of ${c.max_attempts} · card ${c.id}`;
+  const sec=(h,v)=>v?`<label>${h}</label><pre>${esc(v)}</pre>`:"";
+  $("#cdBody").innerHTML=sec("Details",c.detail)+sec("Done looks like",c.acceptance)+sec("Result",c.result)+
+    sec("Review",c.review_notes)+sec("Earlier feedback",c.feedback)+
+    `<label>History</label><div class="hist">${c.history.map(e=>`<div>${t(e.ts)} · ${esc(describe(e)[0])}</div>`).join("")}</div>`;
+  $("#cardDlg").showModal();
+}
+$("#board").addEventListener("click",e=>{const el=e.target.closest(".card");if(el)openCard(el.dataset.id)});
+$("#closeCard").onclick=()=>$("#cardDlg").close();
+$("#newBtn").onclick=()=>{$("#newErr").textContent="";$("#newForm").token.value=token;$("#newDlg").showModal()};
+$("#cancelNew").onclick=()=>$("#newDlg").close();
+$("#newForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();const f=ev.target;token=f.token.value.trim();
+  const body={title:f.title.value,detail:f.detail.value,acceptance:f.acceptance.value,to:f.to.value,skill:f.skill.value.trim()};
+  try{await j("/api/cards",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(body)});
+    f.title.value=f.detail.value=f.acceptance.value=f.skill.value="";$("#newDlg").close();refresh()}
+  catch(e){$("#newErr").textContent=e.message}
+});
+(async()=>{
+  await refresh();
+  let since=0;try{const ev=await j("/api/events?since=0&limit=1000");ev.slice(-60).forEach(addEvent);since=ev.length?ev[ev.length-1].seq:0}catch{}
+  connect(since);setInterval(refresh,5000);
+})();
+</script>
+</body>
+</html>

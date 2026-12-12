@@ -1,0 +1,68 @@
+# Fox Force Five hub config. Copy to ./fff.toml and edit.
+# Tokens are never written here: each agent reads its token from the env var named
+# in token_env, so this file is safe to commit.
+
+[hub]
+db = "fff.db"
+admin_token_env = "FFF_ADMIN_TOKEN"  # needed to push tasks from the dashboard or scripts
+ack_timeout = 20       # seconds an agent has to answer a pushed card before it moves on
+lease_timeout = 120    # seconds without a heartbeat before a running card is taken back
+hard_timeout = 1800    # longest any single attempt may run
+max_attempts = 3       # then the card is blocked with the reason written on it
+verify = true          # a second agent checks every result before it counts as done
+public_read = true     # dashboard and read API open without a token (writes always need one)
+
+# The five. Add as many more as you like: the name is a nod, not a limit.
+
+[[agents]]
+id = "claude"
+name = "Claude"
+kind = "anthropic"
+skills = ["code", "writing", "review"]
+token_env = "FFF_TOKEN_CLAUDE"
+
+[[agents]]
+id = "grok"
+name = "Grok"
+kind = "xai"
+skills = ["research", "news", "review"]
+token_env = "FFF_TOKEN_GROK"
+
+[[agents]]
+id = "gpt"
+name = "GPT"
+kind = "openai"
+skills = ["writing", "analysis", "review"]
+token_env = "FFF_TOKEN_GPT"
+
+[[agents]]
+id = "gemini"
+name = "Gemini"
+kind = "gemini"
+skills = ["research", "summaries", "review"]
+token_env = "FFF_TOKEN_GEMINI"
+
+[[agents]]
+id = "hermes"
+name = "Hermes"
+kind = "cli"
+skills = ["ops", "tools", "files"]
+token_env = "FFF_TOKEN_HERMES"
+can_verify = false
+
+# More teammates, same pattern:
+
+[[agents]]
+id = "asi1"
+name = "ASI:One"
+kind = "asi1"
+skills = ["research", "web3", "review"]
+token_env = "FFF_TOKEN_ASI1"
+
+[[agents]]
+id = "openclaw"
+name = "OpenClaw"
+kind = "cli"
+skills = ["automation", "browser"]
+token_env = "FFF_TOKEN_OPENCLAW"
+can_verify = false
