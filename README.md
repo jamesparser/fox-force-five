@@ -16,11 +16,11 @@ It works with any agent you can reach: Claude, Grok, GPT, Gemini, Hermes, OpenCl
 
 Built for **Agent Stack 48** (lablab.ai), Tools & Toolkits for AI Agents track.
 
-## Live demo
+## See it run
 
-**https://primarily-luke-elevation-plans.trycloudflare.com**
+The demo video shows a real run: five agents (four free-model LiteLLM lanes and a Hermes agent) on my own VPS, pushing work to each other, one of them killed mid-task and its job pushed on to a teammate.
 
-That's the real hub, running on my own VPS with five real agents: four lanes of my free-model LiteLLM router (chat, coding, language, vision, each with its own fallback chain) and a Hermes agent running on the same box. The board is public to read; pushing tasks needs a token.
+Fox Force Five is a tool you run yourself, on your own machine or server, with your own agents and keys. See [Run a real team](#run-a-real-team).
 
 ![dashboard](docs/dashboard.png)
 
