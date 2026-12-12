@@ -248,6 +248,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--delay", type=float, default=1.0)
     ap.add_argument("--persona", default="")
     ap.add_argument("--wait", type=float, default=25)
+    ap.add_argument("--timeout", type=float, default=600,
+                    help="give up on one model call after this many seconds (the card is then rerouted)")
     ap.add_argument("--once", action="store_true", help="handle one card then exit")
     a = ap.parse_args(argv)
     token = a.token or os.environ.get(a.token_env, "")
@@ -256,7 +258,7 @@ def main(argv: list[str] | None = None) -> None:
     adapter = adapters.build(a.adapter, provider=a.provider, model=a.model, base_url=a.base_url,
                              api_key_env=a.api_key_env, command=a.command, url=a.url,
                              workdir=a.workdir, behaviour=a.behaviour, delay=a.delay,
-                             persona=a.persona or a.adapter)
+                             persona=a.persona or a.adapter, timeout=a.timeout)
     hub = Hub(a.hub, token)
     try:
         Runner(hub, adapter, wait=a.wait).serve(once=a.once)

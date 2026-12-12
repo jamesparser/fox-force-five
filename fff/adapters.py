@@ -221,21 +221,22 @@ def build(kind: str, **o) -> Adapter:
         if not o.get("model"):
             raise AdapterError("--model is required for API adapters")
         return OpenAICompat.from_provider(provider, o["model"], o.get("base_url", ""),
-                                          o.get("api_key_env", ""))
+                                          o.get("api_key_env", ""), timeout=float(o.get("timeout", 600)))
     if kind in ("anthropic", "claude"):
         if not o.get("model"):
             raise AdapterError("--model is required for the anthropic adapter")
         key = os.environ.get(o.get("api_key_env") or "ANTHROPIC_API_KEY", "")
-        return Anthropic(model=o["model"], api_key=key)
+        return Anthropic(model=o["model"], api_key=key, timeout=float(o.get("timeout", 600)))
     if kind == "cli" or kind in CLI_PRESETS:
         cmd = o.get("command") or kind
         if cmd == "cli":
             raise AdapterError("--command is required for the cli adapter")
-        return CLI(command=cmd, workdir=o.get("workdir", ""))
+        return CLI(command=cmd, workdir=o.get("workdir", ""), timeout=float(o.get("timeout", 1800)))
     if kind == "webhook":
         if not o.get("url"):
             raise AdapterError("--url is required for the webhook adapter")
-        return Webhook(url=o["url"], token=os.environ.get(o.get("api_key_env") or "", ""))
+        return Webhook(url=o["url"], token=os.environ.get(o.get("api_key_env") or "", ""),
+                       timeout=float(o.get("timeout", 600)))
     if kind == "mock":
         return Mock(behaviour=o.get("behaviour", "ok"), delay=float(o.get("delay", 1.0)),
                     persona=o.get("persona", "mock"))

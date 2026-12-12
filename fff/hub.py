@@ -178,6 +178,10 @@ def build_app(store: Store, admin_token: str = "", public_read: bool = True,
     def index():
         return FileResponse(STATIC / "index.html")
 
+    @app.get("/logo.jpg", include_in_schema=False)
+    def logo():
+        return FileResponse(STATIC / "logo.jpg", headers={"Cache-Control": "max-age=86400"})
+
     @app.get("/api/health")
     def health():
         return {"ok": True, "agents": len(store.agents()), "version": app.version}
